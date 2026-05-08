@@ -14,3 +14,17 @@ jobs:
         shell: sh
         run: |
           echo "hello world"
+
+  create-upgrade-pr:
+    needs:
+      - build
+    if: ${{ cloudbees.scm.branch == 'master' }}
+    steps:
+      - uses: calculi-corp/platform-helmfiles/actions/set-component-version@main
+        with:
+          component: njsscan
+          artifact-key: public.actions.assets-njsscan-scanner
+          artifact-value: ${{ cloudbees.scm.sha }}
+          app-id: ${{ vars.platform_helmfiles_app_id }}
+          installation-id: ${{ vars.platform_helmfiles_installation_id }}
+          private-key-b64: ${{ secrets.platform_helmfiles_gh_app_key_b64 }}
